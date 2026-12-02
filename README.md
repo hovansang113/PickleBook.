@@ -25,7 +25,7 @@ SangPickle/
 
 **Frontend**
 - React 19 + Vite
-- Tailwind CSS v4 (theme màu/font tuỳ chỉnh — xem `frontend/src/index.css`)
+- Tailwind CSS v4 (theme màu/font tuỳ chỉnh — xem `frontend/src/app/styles/theme.css`)
 - React Router v7
 - Zustand (state quản lý auth, có `persist` vào `localStorage`)
 - Recharts (biểu đồ dashboard admin)

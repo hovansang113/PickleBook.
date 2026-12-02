@@ -1,4 +1,4 @@
-# Terra Pickleball — Tài liệu tính năng
+﻿# Terra Pickleball — Tài liệu tính năng
 
 Tài liệu này mô tả toàn bộ tính năng đã xây dựng trong hệ thống đặt sân pickleball, luồng hoạt động của từng tính năng, và các file liên quan (backend + frontend) cho mỗi tính năng. Dùng file này làm điểm bắt đầu khi cần hiểu hoặc mở rộng bất kỳ phần nào của hệ thống.
 
@@ -39,12 +39,12 @@ Tài liệu này mô tả toàn bộ tính năng đã xây dựng trong hệ th�
 | Backend logic | `service/AuthService.java`, `controller/AuthController.java` |
 | Backend bảo mật | `config/SecurityConfiguration.java`, `config/JwtUtil.java` |
 | Backend seed admin | `config/AdminSeeder.java` (tạo sẵn `admin@gmail.com` / `admin@123`) |
-| Frontend state | `features/auth/useAuthStore.jsx`, `features/auth/AuthService.jsx` |
-| Frontend UI | `page/LoginPage.jsx`, `page/RegisterPage.jsx`, `components/AuthLayout.jsx` |
+| Frontend state | `features/auth/hooks/useAuthStore.js`, `features/auth/api/authApi.js` |
+| Frontend UI | `features/auth/pages/LoginPage.jsx`, `features/auth/pages/RegisterPage.jsx`, `features/auth/components/AuthLayout.jsx` |
 
 ### Lưu ý kỹ thuật quan trọng
 
-- JWT lưu ở `localStorage` qua Zustand `persist` — mọi request cần xác thực phải tự đính `Authorization: Bearer <token>` (xem `authHeader()` trong các `*Service.jsx`).
+- JWT lưu ở `localStorage` qua Zustand `persist` — các API cần đăng nhập dùng `features/auth/api/authenticatedClient.js` để đính `Authorization: Bearer <token>`.
 - Trước khi có `JwtAuthenticationConverter`, phân quyền theo role **hoàn toàn không hoạt động** dù JWT có claim `role` — đây là lỗi đã phát hiện và sửa khi xây tính năng Admin.
 
 ---
@@ -60,7 +60,7 @@ Tài liệu này mô tả toàn bộ tính năng đã xây dựng trong hệ th�
 
 ### File liên quan
 
-`page/HomePage.jsx`, `components/CourtCard.jsx`, `features/courts/CourtService.jsx`
+`app/pages/HomePage.jsx`, `features/courts/components/CourtCard.jsx`, `features/courts/api/courtApi.js`
 
 ---
 
@@ -81,7 +81,7 @@ Tài liệu này mô tả toàn bộ tính năng đã xây dựng trong hệ th�
 |---|---|
 | Backend | `controller/CourtController.java` (list, detail), `controller/BookingController.java` (timeslots) |
 | Backend logic | `service/CourtService.java`, `service/BookingService.java#getTimeSlots` |
-| Frontend | `page/CourtsPage.jsx`, `page/CourtDetailPage.jsx`, `features/courts/CourtService.jsx`, `features/courts/courtTypeLabel.jsx` |
+| Frontend | `features/courts/pages/CourtsPage.jsx`, `app/pages/CourtDetailPage.jsx`, `features/courts/api/courtApi.js`, `features/courts/utils/courtTypeLabel.js` |
 
 ---
 
@@ -105,7 +105,7 @@ Tài liệu này mô tả toàn bộ tính năng đã xây dựng trong hệ th�
 |---|---|
 | Backend DTO | `dto/booking/BookingRequest.java`, `BookingResponse.java` |
 | Backend logic | `service/BookingService.java#createBooking`, `entity/booking/Booking.java`, `BookingStatus.java` |
-| Frontend | `page/CourtDetailPage.jsx`, `page/CheckoutPage.jsx`, `features/bookings/BookingService.jsx` |
+| Frontend | `app/pages/CourtDetailPage.jsx`, `features/bookings/pages/CheckoutPage.jsx`, `features/bookings/api/bookingApi.js` |
 
 ### Vòng đời trạng thái booking
 
@@ -145,7 +145,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 | Backend logic | `util/VNPayUtil.java`, `service/PaymentService.java` |
 | Backend entity | `entity/payment/Payment.java`, `PaymentType.java`, `PaymentStatus.java`, `PaymentMethod.java` |
 | Backend API | `controller/PaymentController.java` |
-| Frontend | `page/CheckoutPage.jsx`, `page/PaymentResultPage.jsx`, `features/bookings/PaymentService.jsx` |
+| Frontend | `features/bookings/pages/CheckoutPage.jsx`, `features/bookings/pages/PaymentResultPage.jsx`, `features/bookings/api/paymentApi.js` |
 
 ### Lỗi đã gặp và cách sửa (tham khảo khi debug lại)
 
@@ -168,7 +168,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 
 ### File liên quan
 
-`page/MyBookingsPage.jsx`, `service/BookingService.java#getMyBookings/#cancelBooking`, `features/bookings/bookingStatus.jsx` (nhãn + màu trạng thái dùng chung)
+`features/bookings/pages/MyBookingsPage.jsx`, `service/BookingService.java#getMyBookings/#cancelBooking`, `features/bookings/utils/bookingStatus.js` (nhãn + màu trạng thái dùng chung)
 
 ---
 
@@ -214,7 +214,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 | Vai trò | File |
 |---|---|
 | Backend | `service/AdminService.java`, `controller/AdminController.java`, `dto/admin/*.java` |
-| Frontend | `page/AdminPage.jsx`, `features/admin/AdminService.jsx`, `components/AdminSidebar.jsx` |
+| Frontend | `features/admin/pages/AdminPage.jsx`, `features/admin/api/adminApi.js`, `features/admin/components/AdminSidebar.jsx` |
 
 ### Bảo vệ route
 
@@ -240,7 +240,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 | Vai trò | File |
 |---|---|
 | Backend | `dto/court/CourtRequest.java`, `service/CourtService.java`, `controller/AdminCourtController.java` |
-| Frontend | `page/AdminCourtsPage.jsx` |
+| Frontend | `features/admin/pages/AdminCourtsPage.jsx` |
 
 ---
 
@@ -259,7 +259,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 | Vai trò | File |
 |---|---|
 | Backend | `service/BookingService.java#getAllBookingsForAdmin/#adminCancelBooking/#updateBookingStatus`, `controller/AdminBookingController.java` |
-| Frontend | `page/AdminBookingsPage.jsx` |
+| Frontend | `features/admin/pages/AdminBookingsPage.jsx` |
 
 ---
 
@@ -269,7 +269,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 
 ### File liên quan
 
-`page/AboutPage.jsx` — hero, tầm nhìn/sứ mệnh, tiện ích nội khu, thông tin liên hệ tĩnh (không có form gửi liên hệ hay bản đồ thật vì không có backend nhận).
+`app/pages/AboutPage.jsx` — hero, tầm nhìn/sứ mệnh, tiện ích nội khu, thông tin liên hệ tĩnh (không có form gửi liên hệ hay bản đồ thật vì không có backend nhận).
 
 ---
 
@@ -277,7 +277,7 @@ PENDING_PAYMENT → CONFIRMED → COMPLETED
 
 **Mục đích:** Đảm bảo giao diện nhất quán ("Rooted Warmth" — ấm áp, hữu cơ, gần gũi thiên nhiên).
 
-### Token màu & font (`src/index.css`, khối `@theme` của Tailwind v4)
+### Token màu & font (`src/app/styles/theme.css`, khối `@theme` của Tailwind v4)
 
 | Nhóm | Token |
 |---|---|

@@ -1,3 +1,5 @@
 backup.sql
 *.sql
 .env
+.workflow.md
+.FEATURE.md

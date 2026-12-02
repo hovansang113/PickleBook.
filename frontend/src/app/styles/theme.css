@@ -1,0 +1,65 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+    --color-primary: #153e31;
+    --color-primary-hover: #245643;
+    --color-primary-soft: #edf2ef;
+    --color-accent: #d8f56d;
+    --color-accent-hover: #e0fb87;
+    --color-ink: #102b22;
+    --color-background: #f7f8f4;
+    --color-tertiary: #71531c;
+    --color-rating: #f0bf45;
+
+    --color-neutral-50: #fbfcf8;
+    --color-neutral-100: #eef1e9;
+    --color-neutral-200: #e2e7de;
+    --color-neutral-300: #ccd5ca;
+    --color-neutral-400: #88958b;
+    --color-neutral-500: #5e6f64;
+    --color-neutral-600: #4b5d52;
+    --color-neutral-700: #374a3f;
+    --color-neutral-800: #253a30;
+    --color-neutral-900: #142b22;
+    --color-outline: #dfe6dc;
+    --color-outline-strong: #aebdb1;
+    --color-ring: #41856455;
+
+    --color-success: #236246;
+    --color-success-bg: #e5f1e7;
+    --color-warning: #815720;
+    --color-warning-bg: #f9efd8;
+    --color-error: #a23430;
+    --color-error-bg: #fae9e6;
+
+    --font-headline: 'Be Vietnam Pro', system-ui, sans-serif;
+    --font-body: 'Be Vietnam Pro', system-ui, sans-serif;
+    --shadow-soft: 0 8px 28px #1836290c, 0 2px 5px #18362906;
+    --shadow-booking-bar: 0 -4px 14px #12352a12;
+}
+
+@layer base {
+    body {
+        margin: 0;
+        background: var(--color-background);
+        color: var(--color-neutral-700);
+        font-family: var(--font-body);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        color: var(--color-neutral-900);
+        font-family: var(--font-headline);
+    }
+
+    :focus-visible {
+        outline: 2px solid #3b8960;
+        outline-offset: 3px;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
