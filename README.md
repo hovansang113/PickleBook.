@@ -1,69 +1,69 @@
 # Terra Pickleball
 
-Hệ thống đặt sân pickleball trực tuyến — tìm sân, đặt lịch, thanh toán cọc qua VNPay, và quản trị (dashboard, quản lý sân/booking) cho admin.
+Terra Pickleball is a web application for booking pickleball courts. Players can browse indoor and outdoor courts, check available time slots, and reserve a court with a deposit through VNPay. Staff can manage courts and bookings from an admin dashboard and calendar.
 
-Tài liệu chi tiết từng tính năng + luồng hoạt động: xem [FEATURE.md](./FEATURE.md).
+## Features
 
-## Kiến trúc
+- **Court reservations** let players check availability by date, book a time slot, and view or cancel eligible reservations from their booking history.
+- **VNPay sandbox checkout** collects a 30% deposit. The app holds the slot for 15 minutes and automatically cancels expired unpaid bookings.
+- **Loyalty rewards** give players points for bookings marked complete by staff. Players can redeem points for rewards and view their redemption history.
+- **Administration** includes court management, a booking calendar, and a dashboard with revenue and booking metrics. Staff can mark bookings as complete or as a no-show and mark reward redemption codes as used.
+- **Role-based access** uses JWTs to authorize customer and administrator actions.
 
-Dự án gồm 2 phần tách biệt, chạy độc lập:
+## Project structure
 
-```
-SangPickle/
-├── backend/    Spring Boot (Java) + MySQL + JWT + VNPay
-└── frontend/   React + Vite + Tailwind CSS v4
-```
+| Directory | Stack and responsibilities |
+| --- | --- |
+| [`backend/`](./backend/) | Java 25, Spring Boot, Spring Security, Spring Data JPA, MySQL 8.4, and the VNPay integration |
+| [`frontend/`](./frontend/) | React 19, Vite, Tailwind CSS v4, React Router, Zustand, Axios, and Recharts |
+| [`compose.yaml`](./compose.yaml) | Docker Compose configuration for MySQL, the API, and the frontend served by Nginx |
 
-## Tech stack
+## Run the full stack with Docker
 
-**Backend**
-- Spring Boot (Web, Data JPA, Security, OAuth2 Resource Server, Validation)
-- MySQL
-- JWT (Nimbus JOSE) cho xác thực, phân quyền theo role qua `JwtAuthenticationConverter`
-- Tích hợp thanh toán VNPay (sandbox)
-- `@Scheduled` job tự động huỷ/hoàn thành booking theo thời gian
+Install Docker with the Compose plugin. In the repository root, set `JWT_SECRET` in a local `.env` file to a random value of at least 32 bytes. To try checkout, also set `VNPAY_TMN_CODE` and `VNPAY_HASH_SECRET` to the matching values from your VNPay sandbox account. If the file already exists, update those variables in place.
 
-**Frontend**
-- React 19 + Vite
-- Tailwind CSS v4 (theme màu/font tuỳ chỉnh — xem `frontend/src/app/styles/theme.css`)
-- React Router v7
-- Zustand (state quản lý auth, có `persist` vào `localStorage`)
-- Recharts (biểu đồ dashboard admin)
-- Axios, React Toastify
-
-## Chạy dự án
-
-### 1. Backend
-
-Yêu cầu: JDK, Docker Desktop. MySQL chạy qua Docker ở `localhost:3307`:
-
-```bash
-cd backend
-docker compose up -d
+```sh
+docker compose up --build -d
 ```
 
-```bash
-cd backend
-# Cấu hình DB + VNPay trong src/main/resources/application.properties trước khi chạy
-./gradlew bootRun
-```
+Open [http://localhost](http://localhost). Nginx serves the frontend and forwards `/api` requests to Spring Boot. The VNPay return URL for this setup defaults to `http://localhost/payment/result`.
 
-Backend chạy ở `http://localhost:5050`. Khi khởi động lần đầu, seeder tự động tạo:
-- Tài khoản admin: `admin@gmail.com` / `admin@123`
-- 6 sân mẫu (Sân 1–6)
+## Run with local development servers
 
-### 2. Frontend
+Install JDK 25, Node.js 22.12 or newer in the 22.x series, npm, and Docker with the Compose plugin.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+1. From the repository root, start MySQL and the Spring Boot API:
 
-Frontend chạy ở `http://localhost:5173`.
+   ```sh
+   cd backend
+   docker compose up -d --wait mysql
+   ./gradlew bootRun
+   ```
 
-## Ghi chú cấu hình quan trọng
+   In Windows PowerShell, run `.\gradlew.bat bootRun` for the last command. MySQL is available on port `3307`, and the API runs at `http://localhost:5050`.
 
-- CORS ở backend (`SecurityConfiguration.java`) cho phép `http://localhost:3000`, `http://localhost:5173` và `http://127.0.0.1:5173` — đổi frontend port thì phải cập nhật lại.
-- VNPay sandbox cần `vnp_TmnCode` + `vnp_HashSecret` đúng cặp (đăng ký tại `sandbox.vnpayment.vn`), khai báo trong `application.properties`.
-- `vnp_ReturnUrl` trỏ về frontend (`/payment/result`), không phải backend — frontend nhận query param rồi tự gọi lại backend để xác nhận.
+2. In a second terminal, from the repository root, start Vite:
+
+   ```sh
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+   Open [http://localhost:5173](http://localhost:5173). The committed [frontend development environment](./frontend/.env.development) sets `VITE_API_URL` to `http://localhost:5050`.
+
+On a fresh database, the backend seeds six sample courts and a local development administrator account. Use `admin@gmail.com` with password `admin@123` to sign in and open `/admin`.
+
+## Configuration
+
+| Setting | Purpose |
+| --- | --- |
+| `JWT_SECRET` | Signing secret for authentication tokens. |
+| `VNPAY_TMN_CODE` and `VNPAY_HASH_SECRET` | Matching credentials for the VNPay sandbox terminal. |
+| `VNPAY_URL` | Payment gateway URL. It defaults to the VNPay sandbox. |
+| `VNPAY_RETURN_URL` | Frontend payment result URL. The development default is `http://localhost:5173/payment/result`. The frontend sends the signed result to the API for verification. |
+| `VITE_API_URL` | API origin for a separately served frontend. Update the backend CORS allowlist in [`SecurityConfiguration.java`](./backend/src/main/java/com/pickleball/sang/config/SecurityConfiguration.java) if you change the frontend origin. |
+
+For Docker Compose, set backend variables in the root `.env` file. For `bootRun`, export them in the terminal before starting Spring Boot. The backend defaults are defined in [`application.properties`](./backend/src/main/resources/application.properties).
+
+See [FEATURE.md](./FEATURE.md) for additional feature and API notes in Vietnamese.
