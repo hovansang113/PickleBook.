@@ -1,6 +1,6 @@
 ﻿# Terra Pickleball — Frontend
 
-Frontend cho hệ thống đặt sân pickleball Terra Pickleball. Xem tổng quan toàn dự án (bao gồm backend) tại [../README.md](../README.md), và chi tiết từng tính năng tại [../FEATURE.md](../FEATURE.md).
+Frontend cho hệ thống đặt sân pickleball Terra Pickleball. Xem tổng quan toàn dự án (bao gồm backend) tại [../README.md](../README.md).
 
 ## Tech stack
 
@@ -59,5 +59,3 @@ Bảng màu/font định nghĩa tại `src/app/styles/theme.css`:
 | `bg-success-bg`/`text-success`, tương tự cho `warning`/`error` | Màu trạng thái |
 | `font-headline` | Literata (tiêu đề) |
 | `font-body` | Nunito Sans (nội dung) |
-
-Chi tiết đầy đủ về nguyên tắc thiết kế: xem mục 12 trong [FEATURE.md](../FEATURE.md).

@@ -65,5 +65,3 @@ On a fresh database, the backend seeds six sample courts and a local development
 | `VITE_API_URL` | API origin for a separately served frontend. Update the backend CORS allowlist in [`SecurityConfiguration.java`](./backend/src/main/java/com/pickleball/sang/config/SecurityConfiguration.java) if you change the frontend origin. |
 
 For Docker Compose, set backend variables in the root `.env` file. For `bootRun`, export them in the terminal before starting Spring Boot. The backend defaults are defined in [`application.properties`](./backend/src/main/resources/application.properties).
-
-See [FEATURE.md](./FEATURE.md) for additional feature and API notes in Vietnamese.
